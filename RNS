@@ -1,0 +1,274 @@
+﻿using System;
+
+// Задание 1: Завод
+public interface IWork
+{
+    void Work();
+}
+
+public interface ICharge
+{
+    void Charge();
+}
+
+public class Robot : IWork, ICharge
+{
+    public string Name { get; private set; }
+    private int _energy;
+
+    public Robot(string name, int energy)
+    {
+        Name = name;
+        _energy = energy;
+    }
+
+    public void Work()
+    {
+        _energy = Math.Max(0, _energy - 20);
+        Console.WriteLine($"{Name} работает. Энергия: {_energy}");
+    }
+
+    public void Charge()
+    {
+        _energy = Math.Min(100, _energy + 50);
+        Console.WriteLine($"{Name} заряжается. Энергия: {_energy}");
+    }
+}
+
+// Задание 2: Умный дом
+public interface IPower
+{
+    void TurnOn();
+    void TurnOff();
+}
+
+public interface ILevel
+{
+    void SetLevel(int level);
+}
+
+public class Lamp : IPower, ILevel
+{
+    private int _level;
+
+    public void TurnOn()
+    {
+        _level = 100;
+        Console.WriteLine("Лампа включена. Уровень: 100");
+    }
+
+    public void TurnOff()
+    {
+        _level = 0;
+        Console.WriteLine("Лампа выключена. Уровень: 0");
+    }
+
+    public void SetLevel(int level)
+    {
+        _level = Math.Max(0, Math.Min(100, level));
+        Console.WriteLine($"Лампа: уровень установлен на {_level}");
+    }
+}
+
+public class Fan : IPower
+{
+    public void TurnOn() => Console.WriteLine("Вентилятор включён");
+    public void TurnOff() => Console.WriteLine("Вентилятор выключен");
+}
+
+// Задание 3: Техника
+public interface IPrice
+{
+    decimal GetPrice();
+}
+
+public interface IWarranty
+{
+    int GetWarrantyMonths();
+}
+
+public class Phone : IPrice, IWarranty
+{
+    public decimal Price { get; }
+    public int WarrantyMonths { get; }
+
+    public Phone(decimal price, int warrantyMonths)
+    {
+        Price = price;
+        WarrantyMonths = warrantyMonths;
+    }
+
+    public decimal GetPrice() => Price;
+    public int GetWarrantyMonths() => WarrantyMonths;
+}
+
+public class Laptop : IPrice
+{
+    public decimal Price { get; }
+
+    public Laptop(decimal price)
+    {
+        Price = price;
+    }
+
+    public decimal GetPrice() => Price;
+}
+
+// Задание 4: Игроки и способности
+public interface IAttack
+{
+    void Attack();
+}
+
+public interface IHeal
+{
+    void Heal();
+}
+
+public class Warrior : IAttack
+{
+    public void Attack() => Console.WriteLine("Воин атакует!");
+}
+
+public class Mage : IAttack, IHeal
+{
+    public void Attack() => Console.WriteLine("Маг атакует заклинанием!");
+    public void Heal() => Console.WriteLine("Маг лечит себя!");
+}
+
+// Задание 5: Банк
+public interface IAccountOperations
+{
+    bool Deposit(decimal amount);
+    bool Withdraw(decimal amount);
+}
+
+public interface ITransfer
+{
+    bool Transfer(IAccountOperations targetAccount, decimal amount);
+}
+
+public class BankAccount : IAccountOperations, ITransfer
+{
+    private decimal _balance;
+
+    public BankAccount(decimal initialBalance)
+    {
+        _balance = initialBalance;
+    }
+
+    public bool Deposit(decimal amount)
+    {
+        if (amount <= 0)
+        {
+            Console.WriteLine("Ошибка: сумма должна быть больше 0");
+            return false;
+        }
+        _balance += amount;
+        Console.WriteLine($"Пополнение на {amount}. Баланс: {_balance}");
+        return true;
+    }
+
+    public bool Withdraw(decimal amount)
+    {
+        if (amount <= 0)
+        {
+            Console.WriteLine("Ошибка: сумма должна быть больше 0");
+            return false;
+        }
+        if (_balance < amount)
+        {
+            Console.WriteLine("Ошибка: недостаточно средств");
+            return false;
+        }
+        _balance -= amount;
+        Console.WriteLine($"Снятие {amount}. Баланс: {_balance}");
+        return true;
+    }
+
+    public bool Transfer(IAccountOperations targetAccount, decimal amount)
+    {
+        if (!Withdraw(amount)) return false;
+        if (!targetAccount.Deposit(amount))
+        {
+            
+            Deposit(amount);
+            return false;
+        }
+        Console.WriteLine($"Перевод {amount} выполнен успешно");
+        return true;
+    }
+
+    public decimal GetBalance() => _balance;
+}
+
+class Program
+{
+    static void Main()
+    {
+        Console.WriteLine("=== Задание 1: Роботы на заводе ===");
+        var robot = new Robot("R2D2", 100);
+        robot.Work();
+        robot.Work();
+        robot.Charge();
+        robot.Work();
+
+        Console.WriteLine("\n=== Задание 2: Умный дом ===");
+        Lamp lamp = new Lamp();
+        Fan fan = new Fan();
+
+        lamp.TurnOn();
+        lamp.SetLevel(30);
+        lamp.TurnOff();
+
+        fan.TurnOn();
+        fan.TurnOff();
+
+        Console.WriteLine("\n=== Задание 3: Магазин техники ===");
+        IPrice[] products = new IPrice[]
+        {
+            new Phone(29990, 12),
+            new Laptop(79990),
+            new Phone(45000, 24)
+        };
+
+        decimal totalPrice = 0;
+        foreach (var product in products)
+        {
+            totalPrice += product.GetPrice();
+            if (product is IWarranty warrantyProduct)
+            {
+                Console.WriteLine($"Товар имеет гарантию: {warrantyProduct.GetWarrantyMonths()} месяцев");
+            }
+        }
+        Console.WriteLine($"Общая стоимость товаров: {totalPrice}");
+
+        Console.WriteLine("\n=== Задание 4: Игроки и способности ===");
+        IAttack[] attackers = new IAttack[]
+        {
+            new Warrior(),
+            new Mage()
+        };
+
+        foreach (var attacker in attackers)
+        {
+            attacker.Attack();
+        }
+
+        IHeal[] healers = Array.FindAll(attackers, a => a is IHeal).Cast<IHeal>().ToArray();
+        foreach (var healer in healers)
+        {
+            healer.Heal();
+        }
+
+        Console.WriteLine("\n=== Задание 5: Банк и переводы ===");
+        BankAccount account1 = new BankAccount(1000);
+        BankAccount account2 = new BankAccount(500);
+
+        account1.Transfer(account2, 300);
+        Console.WriteLine($"Баланс счёта 1: {account1.GetBalance()}");
+        Console.WriteLine($"Баланс счёта 2: {account2.GetBalance()}");
+
+        Console.ReadLine();
+    }
+}
